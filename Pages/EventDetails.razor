@@ -1,0 +1,78 @@
+@page "/eventdetails/{action}/{eventid:int}"
+
+@using EventEase.Models
+@using Microsoft.AspNetCore.Components.Forms
+@using EventEase.Services
+
+@inject EventService eventService
+@inject NavigationManager NavigationManager
+
+@if (showSuccessMessage)
+{
+    <div class="alert alert-success" role="alert">
+        Event created successfully!
+    </div>
+}
+<h3>@action Event</h3>
+
+<EditForm Model="@objEvent" onValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="col-md-6">
+        <div class="border p-4 rounded-3 shadow-sm">
+            <div class="mb-3">
+                <label for="name" class="form-label">Event Name</label>
+                <InputText id="name" class="form-control" @bind-Value="objEvent.Name" disabled="@IsDisabled"/>
+                <ValidationMessage For="@(() => objEvent.Name)" />
+            </div>
+
+            <div class="mb-3">
+                <label for="date" class="form-label">Date</label>
+                <InputDate id="date" class="form-control" @bind-Value="objEvent.Date" disabled="@IsDisabled" style="width: 50%;"/>
+                <ValidationMessage For="@(() => objEvent.Date)" />
+            </div>
+
+            <div class="mb-3">
+                <label for="location" class="form-label">Location</label>
+                <InputText id="location" class="form-control" @bind-Value="objEvent.Location" disabled="@IsDisabled"/>
+                <ValidationMessage For="@(() => objEvent.Location)" />
+            </div>
+
+            @if (@action.ToLower() != "view"){
+                <button type="submit" class="btn @(action == "delete" ? "btn-danger" : "btn-primary")">@action Event</button>
+            }
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public string action { get; set; }
+    [Parameter]
+    public int eventid { get; set; }
+
+    private Event objEvent = new Event();
+    private bool showSuccessMessage = false;
+    private bool IsDisabled => action.ToLower() != "edit";
+
+    private void HandleValidSubmit()
+    {
+        // Logic to save the new event can be added here
+        if (action.ToLower() == "edit"){
+            eventService.EditEvent(objEvent);
+        } else if (action.ToLower() == "delete"){
+            eventService.RemoveEvent(eventid);
+        }
+        
+        // redirect to event list after submission
+        NavigationManager.NavigateTo("/eventlist");
+    }
+
+    protected override void OnInitialized()
+    {
+        if  (eventid > 0) {
+            objEvent = eventService.GetEventById(eventid);
+        }
+    }
+}

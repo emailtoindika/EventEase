@@ -1,0 +1,65 @@
+@page "/newevent"
+
+@using EventEase.Models
+@using Microsoft.AspNetCore.Components.Forms
+@using EventEase.Services
+
+@inject EventService eventService
+
+@if (showSuccessMessage)
+{
+    <div class="alert alert-success" role="alert">
+        Event created successfully!
+    </div>
+}
+<h3>Create New Event</h3>
+
+<EditForm Model="@objEvent" onValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="col-md-6">
+        <div class="border p-4 rounded-3 shadow-sm">
+            <div class="mb-3">
+                <label for="name" class="form-label">Event Name</label>
+                <InputText id="name" class="form-control" @bind-Value="objEvent.Name" />
+                <ValidationMessage For="@(() => objEvent.Name)" />
+            </div>  
+
+            <div class="mb-3">
+                <label for="date" class="form-label">Date</label>
+                <InputDate id="date" class="form-control" @bind-Value="objEvent.Date" style="width: 50%;"/>
+                <ValidationMessage For="@(() => objEvent.Date)" />
+            </div>
+
+            <div class="mb-3">
+                <label for="location" class="form-label">Location</label>
+                <InputText id="location" class="form-control" @bind-Value="objEvent.Location" />
+                <ValidationMessage For="@(() => objEvent.Location)" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Create Event</button>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private Event objEvent = new Event{
+        Date = DateTime.Now
+    };
+    private bool showSuccessMessage = false;
+
+    private void HandleValidSubmit()
+    {
+        // Logic to save the new event can be added here
+        eventService.AddEvent(objEvent);
+        // Optionally, navigate back to the event list or show a success message
+        showSuccessMessage = true;
+        // form reset
+        objEvent = new Event{
+            Date= DateTime.Now
+        };
+
+
+    }
+}

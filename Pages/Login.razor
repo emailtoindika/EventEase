@@ -1,0 +1,60 @@
+@page "/login"
+
+@using EventEase.Services
+@using EventEase.Models
+@inject UserService UserService
+@inject SessionState Session
+@inject NavigationManager NavigationManager
+
+<div class="d-flex justify-content-center align-items-center" style="height: 50vh;">
+    <div class="card shadow p-4" style="width: 50%; border-radius: 10px;">
+        <h3 class="text-center mb-4">Login</h3>
+
+        @if (loginFailed)
+        {
+            <div class="alert alert-danger">Invalid username or password</div>
+        }
+
+        <EditForm Model="@objLogin" OnValidSubmit="HandleLogin">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="mb-3">
+                <label>Username</label>
+                <InputText class="form-control" @bind-Value="objLogin.Username" />
+                <ValidationMessage For="@(() => objLogin.Username)" />
+            </div>
+
+            <div class="mb-3">
+                <label>Password</label>
+                <InputText type="password" class="form-control" @bind-Value="objLogin.Password" />
+                <ValidationMessage For="@(() => objLogin.Password)" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Login</button>
+            <button class="btn btn-primary" @onclick="HandleRegister">Register</button>
+        </EditForm>
+    </div>
+</div>
+@code {
+    private LoginModel objLogin = new LoginModel();
+    private bool loginFailed = false;
+
+    private void HandleLogin()
+    {
+        var user = UserService.Login(objLogin.Username, objLogin.Password);
+
+        if (user == null)
+        {
+            loginFailed = true;
+            return;
+        }
+        Console.WriteLine("before the login user");
+        Session.Login(user);
+        NavigationManager.NavigateTo("/eventlist");
+    }
+
+    private void HandleRegister()
+    {
+        NavigationManager.NavigateTo("/register");
+    }
+}

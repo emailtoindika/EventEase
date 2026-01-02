@@ -1,0 +1,99 @@
+@page "/eventlist"
+
+@using EventEase.Models
+@using EventEase.Services
+@using System.Dynamic
+@inject EventService EventService
+@inject NavigationManager NavigationManager
+
+@inject SessionState Session
+@inject NavigationManager NavigationManager
+
+@if (!Session.IsLoggedIn)
+{
+    <h4>You must be logged in to view events.</h4>
+    <button class="btn btn-primary" @onclick="HandleLogin">
+        Go to Login
+    </button>
+    return;
+}
+
+
+<h3>Event List</h3>
+<button class="btn btn-primary mb-3" @onclick="HandleNewEvent">New Event</button>
+
+@if (isLoading){
+    <h4>Data Loading....</h4>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Event Name</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (events != null)
+        {
+            @foreach (var ev in events)
+            {
+                <tr>
+                    <td>@ev.Id</td>
+                    <td>@ev.Name</td>
+                    <td>@ev.Date.ToShortDateString()</td>
+                    <td>@ev.Location</td>
+                    <td>
+                        <button class="btn btn-info me-2" @onclick="() => HandleEdit(ev.Id)">
+                            <i class="fa fa-pencil"></i>
+                        </button>
+                        <button class="btn btn-danger" @onclick="() => HandleDelete(ev.Id)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                        <button class="btn btn-secondary ms-2" @onclick="() => HandleDetails(ev.Id)">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@code{
+    private List<Event> events;
+    private bool isLoading = true;
+
+    protected override void OnInitialized()
+    {
+        events = EventService.GetAllEvents();
+        isLoading = false;
+    }
+
+    private void HandleNewEvent(){
+        // Navigation to new event creation page can be handled here
+        NavigationManager.NavigateTo("/newevent");
+    }
+
+    private void HandleEdit(int eventId){
+        // Navigation to edit event page can be handled here
+        NavigationManager.NavigateTo($"eventdetails/Edit/{eventId}");
+    }
+
+    private void HandleDelete(int eventId){
+        // Navigation to edit event page can be handled here
+        NavigationManager.NavigateTo($"eventdetails/Delete/{eventId}");
+    }
+
+    private void HandleDetails(int eventId){
+        // Navigation to edit event page can be handled here
+        NavigationManager.NavigateTo($"eventdetails/View/{eventId}");
+    }
+
+    private void HandleLogin(){
+        NavigationManager.NavigateTo("/login");
+    }
+}
